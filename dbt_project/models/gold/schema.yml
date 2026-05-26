@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: fct_trips_daily
+    description: >
+      Gold layer: daily trip summary aggregated by borough.
+      One row per (date, borough). Powers trend dashboards.
+    columns:
+      - name: trip_date
+        description: "Calendar date of pickup"
+        tests: [not_null]
+      - name: pickup_borough
+        tests: [not_null]
+      - name: total_trips
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: total_revenue
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+  - name: fct_trips_by_zone
+    description: >
+      Gold layer: lifetime pickup stats per taxi zone.
+      One row per zone. Powers zone-level heatmaps and rankings.
+    columns:
+      - name: pickup_zone
+        tests: [unique, not_null]
+      - name: total_pickups
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: rank_in_borough
+        description: "1 = busiest zone within its borough"
+        tests: [not_null]

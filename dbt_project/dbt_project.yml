@@ -1,0 +1,29 @@
+name: lakehouse
+version: '1.0.0'
+config-version: 2
+profile: lakehouse
+
+model-paths: [ "models" ]
+seed-paths: [ "seeds" ]
+test-paths: [ "tests" ]
+macro-paths: [ "macros" ]
+analysis-paths: [ "analyses" ]
+target-path: "target"
+clean-targets: [ "target", "dbt_packages" ]
+
+models:
+  lakehouse:
+    bronze:
+      +schema: BRONZE
+      +materialized: view
+    silver:
+      +schema: SILVER
+      +materialized: incremental
+      +unique_key: trip_id
+    gold:
+      +schema: GOLD
+      +materialized: table
+
+seeds:
+  lakehouse:
+    +schema: BRONZE

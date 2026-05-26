@@ -1,0 +1,49 @@
+version: 2
+
+models:
+- name: int_taxi_trips_clean
+  description: >
+    Silver layer: validated, enriched taxi trips. Filters invalid records (bad timestamps, impossible distances/fares), joins the taxi zone lookup seed, and computes derived fields (duration, tip %, average speed).
+  columns:
+  - name: trip_id
+    description: "MD5 surrogate key — inherited from bronze"
+    tests:
+    - not_null
+
+  - name: pickup_at
+    tests: [ not_null ]
+
+  - name: dropoff_at
+    tests: [ not_null ]
+
+  - name: trip_distance_miles
+    tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        min_value: 0.1
+        max_value: 200
+
+  - name: passenger_count
+    tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        min_value: 1
+        max_value: 8
+
+  - name: payment_method
+    tests:
+    - not_null
+    - accepted_values:
+        values: [ 'Credit card', 'Cash', 'No charge', 'Dispute', 'Unknown' ]
+
+  - name: fare_amount
+    tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        min_value: 0
+
+  - name: total_amount
+    tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        min_value: 0.01

@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+- name: bronze
+  database: "NYCTRIPS_DEV"
+  schema: BRONZE
+  description: "Raw data loaded from S3 via Snowflake external stage"
+  tables:
+  - name: raw_taxi_trips_ext
+    description: "Parquet files loaded from S3. Each row is a VARIANT containing one taxi trip."
+
+models:
+- name: stg_taxi_trips
+  description: "Bronze layer: raw Variant columns cast to typed columns. No business logic applied."
+  columns:
+  - name: trip_id
+    description: "MD5 surrogate key — vendor_id + pickup_at"
+    tests:
+    - not_null
+
+  - name: pickup_at
+    description: "Trip pickup timestamp (UTC)"
+    tests:
+    - not_null
+
+  - name: dropoff_at
+    description: "Trip dropoff timestamp (UTC)"
+    tests:
+    - not_null
+
+  - name: total_amount_raw
+    description: "Total fare charged to passenger (raw, unvalidated)"
+    tests:
+    - not_null
