@@ -72,3 +72,4 @@ $RECYCLE.BIN/
 snowflake_private_key*
 
 target/*
+logs/*
